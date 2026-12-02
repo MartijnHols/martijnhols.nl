@@ -8,8 +8,7 @@ ci:
   assert:
     preset: lighthouse:no-pwa
     assertions:
-      # While it may have an effect, LH doesn't consider this assertion crticial so long as the LCP is within a reasonable amount of time
-      uses-responsive-images: 'warn'
+      lcp-discovery-insight: 'error'
       # Some links in running texts are identical, but serve a different purpose from the "visit" link that each project card has
       identical-links-same-purpose: 'warn'
       # I can't find the issue and the report doesn't include which elements
