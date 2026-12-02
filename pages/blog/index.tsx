@@ -6,7 +6,6 @@ import AngleTop from '../../components/AngleTop'
 import RssFeedIcon from '../../components/assets/rss.svg'
 import BaseHead from '../../components/BaseHead'
 import BlogArticleMeta, {
-  BlogArticleTag,
   PublicationDate,
   SerializableBlogArticleMeta,
 } from '../../components/BlogArticleMeta'
@@ -61,8 +60,8 @@ export const publishedFilter = (
 // We do this client-side so we can avoid the hassle of having to generate new
 // pages. We'll do that when we get enough articles to warrant it.
 const makeFilterByTag =
-  (tag: BlogArticleTag | undefined) => (article: BlogArticleMeta) =>
-    tag === undefined || article.tags.includes(tag)
+  (tag: string | undefined) => (article: BlogArticleMeta) =>
+    tag === undefined || article.tags.some((value: string) => value === tag)
 
 export const getStaticProps: GetStaticProps<Props> = async () => ({
   props: {
@@ -122,7 +121,7 @@ interface Props {
 const BlogIndex = ({ articles }: Props) => {
   const { pathname, query } = useRouter()
 
-  const tagToFilter = query.tag as BlogArticleTag | undefined
+  const tagToFilter = Array.isArray(query.tag) ? query.tag.join(',') : query.tag
   const filteredArticles = articles
     .filter(makeFilterByTag(tagToFilter))
     .reverse()
