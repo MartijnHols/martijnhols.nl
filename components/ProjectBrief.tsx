@@ -1,7 +1,7 @@
 import { css } from '@emotion/react'
 import styled from '@emotion/styled'
 import Image from 'next/image'
-import { Fragment, ReactNode, useState } from 'react'
+import { Fragment, ReactNode, useEffect, useState } from 'react'
 import { breakpoints } from '../theme'
 import ImageInfo from '../utils/ImageInfo'
 import CopyPasteOnly from './CopyPasteOnly'
@@ -165,12 +165,31 @@ const ProjectBrief = ({
   placeholder,
 }: Props) => {
   const [hasInteracted, setHasInteracted] = useState(false)
-  const revealDetails =
-    (thumbnailOnInteraction || companyNameOnInteraction) && !hasInteracted
-      ? () => {
-          setHasInteracted(true)
-        }
-      : undefined
+  useEffect(() => {
+    if (
+      hasInteracted ||
+      (!thumbnailOnInteraction && !companyNameOnInteraction)
+    ) {
+      return
+    }
+
+    const revealDetails = () => {
+      setHasInteracted(true)
+    }
+
+    const events = ['pointermove', 'scroll', 'touchstart', 'keydown', 'click']
+    events.forEach((event) => {
+      window.addEventListener(event, revealDetails, {
+        capture: true,
+        passive: true,
+      })
+    })
+    return () => {
+      events.forEach((event) => {
+        window.removeEventListener(event, revealDetails, true)
+      })
+    }
+  }, [thumbnailOnInteraction, companyNameOnInteraction, hasInteracted])
   const displayedCompanyName =
     hasInteracted && companyNameOnInteraction
       ? companyNameOnInteraction
@@ -211,9 +230,6 @@ const ProjectBrief = ({
       as="article"
       boxShadow={false}
       css={[highlighted && highlightedCss, placeholder && placeholderCss]}
-      onPointerEnter={revealDetails}
-      onPointerDown={revealDetails}
-      onFocus={revealDetails}
     >
       <div>
         <Period>{formatPeriod(String(started), ended)}</Period>
